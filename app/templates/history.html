@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Riwayat Analisis{% endblock %}
+
+{% block content %}
+<div class="page-container">
+  <div class="page-header">
+    <h1 class="page-title">📋 Riwayat Analisis Bisnis</h1>
+    <p class="page-subtitle">Semua sesi analisis yang pernah Anda lakukan</p>
+    <a href="{{ url_for('main.analyze') }}" class="btn btn-primary" id="new-analysis-link">+ Analisis Baru</a>
+  </div>
+
+  {% if sessions %}
+  <div class="history-grid">
+    {% for s in sessions %}
+    <div class="history-card">
+      <div class="history-card-header">
+        <div class="history-icon">🏢</div>
+        <div class="history-info">
+          <h3 class="history-name">{{ s.nama_bisnis }}</h3>
+          <div class="history-meta">
+            <span class="meta-pill-sm">{{ s.jenis_usaha }}</span>
+            <span class="meta-pill-sm">📍 {{ s.lokasi_usaha }}</span>
+          </div>
+        </div>
+        <div class="history-date">{{ s.created_at.strftime('%d %b %Y') }}</div>
+      </div>
+
+      {% set topsis = s.get_topsis_ranking() %}
+      {% if topsis %}
+        {% set top = topsis[0] %}
+        <div class="history-result">
+          <span class="result-label">Strategi Terpilih:</span>
+          <span class="result-value">{{ top.nama }}</span>
+          <span class="result-ci">Ci = {{ top.ci }}</span>
+        </div>
+      {% endif %}
+
+      {% if s.roi_persen is not none %}
+      <div class="history-financial">
+        <span>BEP: <strong>{{ s.bep_bulan }} bln</strong></span>
+        <span>ROI: <strong class="{% if s.roi_persen > 0 %}positive{% else %}negative{% endif %}">{{ s.roi_persen }}%</strong></span>
+      </div>
+      {% endif %}
+
+      <a href="{{ url_for('main.result', session_id=s.id) }}" class="btn btn-ghost btn-sm btn-full history-detail-btn" id="detail-btn-{{ s.id }}">
+        Lihat Detail →
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="empty-state-box">
+    <div class="empty-icon">📊</div>
+    <h2>Belum Ada Analisis</h2>
+    <p>Anda belum pernah melakukan analisis kelayakan bisnis. Mulai sekarang!</p>
+    <a href="{{ url_for('main.analyze') }}" class="btn btn-primary" id="start-analysis-btn">Mulai Analisis Pertama →</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

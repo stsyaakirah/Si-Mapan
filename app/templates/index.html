@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}Beranda{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero Section ─────────────────────────────── -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="hero-orb hero-orb-3"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      Powered by AHP · TOPSIS · Claude AI
+    </div>
+    <h1 class="hero-title">
+      Analisis Kelayakan Bisnis<br />
+      <span class="hero-title-accent">UMKM yang Cerdas</span>
+    </h1>
+    <p class="hero-subtitle">
+      SI-MAPAN membantu Anda mengevaluasi kelayakan ide bisnis secara ilmiah menggunakan
+      metode AHP & TOPSIS, diperkaya analisis AI dari Claude. Dapatkan rekomendasi strategi,
+      Business Model Canvas, dan proyeksi keuangan dalam satu sesi.
+    </p>
+    <div class="hero-cta">
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('main.analyze') }}" class="btn btn-primary btn-lg" id="hero-cta-btn">
+          Mulai Analisis Sekarang →
+        </a>
+        <a href="{{ url_for('main.history') }}" class="btn btn-ghost btn-lg">Lihat Riwayat</a>
+      {% else %}
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg" id="hero-cta-btn">
+          Mulai Gratis Sekarang →
+        </a>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-ghost btn-lg">Sudah punya akun?</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- ── Stats Bar ─────────────────────────────────── -->
+<section class="stats-bar">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <span class="stat-number">6</span>
+        <span class="stat-label">Dimensi Analisis</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number">4</span>
+        <span class="stat-label">Alternatif Strategi</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number">AHP</span>
+        <span class="stat-label">Pembobotan Kriteria</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number">TOPSIS</span>
+        <span class="stat-label">Ranking Strategi</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number">AI</span>
+        <span class="stat-label">Analisis Narasi</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Cara Kerja ─────────────────────────────────── -->
+<section class="section" id="cara-kerja">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Bagaimana SI-MAPAN Bekerja?</h2>
+      <p class="section-subtitle">7 langkah mudah dari input hingga rekomendasi strategi bisnis</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-number">01</div>
+        <div class="step-icon">🏢</div>
+        <h3 class="step-title">Profil Bisnis</h3>
+        <p class="step-desc">Isi informasi dasar: nama ide bisnis, jenis usaha, lokasi, target konsumen, dan modal awal.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">02</div>
+        <div class="step-icon">📊</div>
+        <h3 class="step-title">Potensi Pasar</h3>
+        <p class="step-desc">Evaluasi keramaian lokasi, estimasi konsumen harian, dan tingkat permintaan pasar.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">03</div>
+        <div class="step-icon">💰</div>
+        <h3 class="step-title">Kelayakan Modal</h3>
+        <p class="step-desc">Nilai kecukupan modal, sumber dana, kemampuan bertahan rugi, dan biaya operasional.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">04</div>
+        <div class="step-icon">⚙️</div>
+        <h3 class="step-title">Kesiapan Operasional</h3>
+        <p class="step-desc">Cek kemudahan supplier, ketersediaan SDM, dan kesiapan lokasi usaha.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">05</div>
+        <div class="step-icon">🎯</div>
+        <h3 class="step-title">Analisis Kompetitor</h3>
+        <p class="step-desc">Nilai jumlah pesaing, keunikan produk, dan posisi harga dibandingkan kompetitor.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">06</div>
+        <div class="step-icon">📋</div>
+        <h3 class="step-title">Kelayakan Regulasi</h3>
+        <p class="step-desc">Evaluasi kesiapan dokumen hukum, pemahaman izin usaha, dan kerumitan regulasi.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">07</div>
+        <div class="step-icon">🚀</div>
+        <h3 class="step-title">Tren & Peluang</h3>
+        <p class="step-desc">Analisis tren pasar, potensi pertumbuhan ke depan, dan faktor musiman.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Output Section ──────────────────────────────── -->
+<section class="section section-dark" id="output">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Apa yang Anda Dapatkan?</h2>
+      <p class="section-subtitle">5 output analisis komprehensif dalam satu dashboard</p>
+    </div>
+    <div class="output-grid">
+      <div class="output-card">
+        <div class="output-icon">🕸️</div>
+        <h3>Radar Chart AHP</h3>
+        <p>Visualisasi skor kelayakan 6 dimensi dalam radar chart yang mudah dipahami.</p>
+      </div>
+      <div class="output-card">
+        <div class="output-icon">📈</div>
+        <h3>Ranking TOPSIS</h3>
+        <p>Bar chart ranking 4 strategi bisnis berdasarkan skor kesesuaian (Ci).</p>
+      </div>
+      <div class="output-card">
+        <div class="output-icon">🤖</div>
+        <h3>Rekomendasi AI</h3>
+        <p>Teks rekomendasi personalisasi dari Claude AI: langkah konkret & peringatan risiko.</p>
+      </div>
+      <div class="output-card">
+        <div class="output-icon">🗺️</div>
+        <h3>Business Model Canvas</h3>
+        <p>9 blok BMC otomatis berdasarkan profil dan strategi bisnis Anda.</p>
+      </div>
+      <div class="output-card">
+        <div class="output-icon">💹</div>
+        <h3>Proyeksi BEP & ROI</h3>
+        <p>Estimasi Break-Even Point dan Return on Investment selama 12 bulan.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA Bottom ─────────────────────────────────── -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-box">
+      <div class="cta-orb"></div>
+      <h2 class="cta-title">Siap Menilai Kelayakan Bisnis Anda?</h2>
+      <p class="cta-subtitle">Gratis · Berbasis data ilmiah · Hasil instan</p>
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('main.analyze') }}" class="btn btn-primary btn-lg" id="cta-bottom-btn">
+          Mulai Analisis →
+        </a>
+      {% else %}
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg" id="cta-register-btn">
+          Daftar & Mulai Sekarang →
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}

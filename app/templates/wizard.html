@@ -1,0 +1,396 @@
+{% extends "base.html" %}
+{% block title %}Mulai Analisis{% endblock %}
+
+{% block content %}
+<div class="wizard-page">
+  <!-- Progress Bar -->
+  <div class="wizard-header">
+    <div class="wizard-progress-wrap">
+      <div class="wizard-steps-label">
+        <span id="step-label">Step <span id="current-step-num">1</span> dari 7</span>
+        <span id="step-name-label">Profil Bisnis</span>
+      </div>
+      <div class="wizard-progress-bar">
+        <div class="wizard-progress-fill" id="progress-fill" style="width:14.28%"></div>
+      </div>
+      <div class="wizard-step-dots">
+        {% for i in range(1, 8) %}
+          <div class="step-dot {% if i == 1 %}active{% endif %}" id="dot-{{ i }}" title="Step {{ i }}"></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="wizard-body">
+    <form id="wizard-form">
+
+      <!-- ── STEP 1: Profil Bisnis ─────────────────────────── -->
+      <div class="wizard-step active" id="step-1">
+        <div class="step-header">
+          <h2 class="step-title">🏢 Profil Bisnis</h2>
+          <p class="step-desc">Identitas sesi analisis. Data ini menjadi konteks untuk rekomendasi AI.</p>
+        </div>
+        <div class="fields-grid">
+          <div class="form-group">
+            <label class="form-label" for="nama_bisnis">Nama Ide Bisnis <span class="req">*</span></label>
+            <input type="text" id="nama_bisnis" name="nama_bisnis" class="form-input" placeholder="cth: Warung Kopi Kekinian Pak Budi" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="jenis_usaha">Jenis Usaha <span class="req">*</span></label>
+            <select id="jenis_usaha" name="jenis_usaha" class="form-select" required>
+              <option value="">-- Pilih Jenis Usaha --</option>
+              <option value="Kuliner">Kuliner</option>
+              <option value="Fashion">Fashion</option>
+              <option value="Jasa">Jasa</option>
+              <option value="Retail">Retail</option>
+              <option value="Digital">Digital</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="lokasi_usaha">Lokasi Usaha <span class="req">*</span></label>
+            <input type="text" id="lokasi_usaha" name="lokasi_usaha" class="form-input" placeholder="cth: Depok, Jawa Barat" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="target_konsumen">Target Konsumen <span class="req">*</span></label>
+            <select id="target_konsumen" name="target_konsumen" class="form-select" required>
+              <option value="">-- Pilih Target --</option>
+              <option value="Pelajar">Pelajar</option>
+              <option value="Mahasiswa">Mahasiswa</option>
+              <option value="Pekerja">Pekerja</option>
+              <option value="Ibu Rumah Tangga">Ibu Rumah Tangga</option>
+              <option value="Umum">Umum</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="modal_awal">Modal Awal Tersedia (Rp) <span class="req">*</span></label>
+            <input type="number" id="modal_awal" name="modal_awal" class="form-input" placeholder="cth: 5000000" min="0" required />
+            <small class="form-hint" id="modal-display"></small>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pengalaman_bisnis">Pengalaman Bisnis <span class="req">*</span></label>
+            <select id="pengalaman_bisnis" name="pengalaman_bisnis" class="form-select" required>
+              <option value="">-- Pilih Pengalaman --</option>
+              <option value="Belum pernah">Belum pernah berbisnis</option>
+              <option value="Pernah gagal">Pernah gagal berbisnis</option>
+              <option value="Pernah sukses">Pernah sukses berbisnis</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STEP 2: Potensi Pasar ─────────────────────────── -->
+      <div class="wizard-step" id="step-2">
+        <div class="step-header">
+          <div class="step-badge">Bobot AHP: 28%</div>
+          <h2 class="step-title">📊 Dimensi 1: Potensi Pasar</h2>
+          <p class="step-desc">Seberapa besar peluang pasar yang tersedia untuk bisnis Anda?</p>
+        </div>
+        <div class="fields-grid">
+          <div class="form-group full-width">
+            <label class="form-label">Keramaian lokasi usaha <span class="req">*</span></label>
+            <div class="radio-group" id="dim1_p1">
+              <label class="radio-card"><input type="radio" name="dim1_p1" value="5" /><span class="radio-val">5</span><span class="radio-label">Sangat Ramai</span></label>
+              <label class="radio-card"><input type="radio" name="dim1_p1" value="4" /><span class="radio-val">4</span><span class="radio-label">Ramai</span></label>
+              <label class="radio-card"><input type="radio" name="dim1_p1" value="3" /><span class="radio-val">3</span><span class="radio-label">Cukup</span></label>
+              <label class="radio-card"><input type="radio" name="dim1_p1" value="2" /><span class="radio-val">2</span><span class="radio-label">Sepi</span></label>
+              <label class="radio-card"><input type="radio" name="dim1_p1" value="1" /><span class="radio-val">1</span><span class="radio-label">Sangat Sepi</span></label>
+            </div>
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label" for="dim1_p2">Estimasi konsumen/hari <span class="req">*</span></label>
+            <select id="dim1_p2" name="dim1_p2" class="form-select" required>
+              <option value="">-- Pilih --</option>
+              <option value="5">&gt;100 orang/hari</option>
+              <option value="4">50–100 orang/hari</option>
+              <option value="3">20–50 orang/hari</option>
+              <option value="2">10–20 orang/hari</option>
+              <option value="1">&lt;10 orang/hari</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label">Permintaan pasar produk <span class="req">*</span></label>
+            <div class="radio-group" id="dim1_p3">
+              <label class="radio-card"><input type="radio" name="dim1_p3" value="5" /><span class="radio-val">5</span><span class="radio-label">Sangat Tinggi</span></label>
+              <label class="radio-card"><input type="radio" name="dim1_p3" value="4" /><span class="radio-val">4</span><span class="radio-label">Tinggi</span></label>
+              <label class="radio-card"><input type="radio" name="dim1_p3" value="3" /><span class="radio-val">3</span><span class="radio-label">Sedang</span></label>
+              <label class="radio-card"><input type="radio" name="dim1_p3" value="2" /><span class="radio-val">2</span><span class="radio-label">Rendah</span></label>
+              <label class="radio-card"><input type="radio" name="dim1_p3" value="1" /><span class="radio-val">1</span><span class="radio-label">Sangat Rendah</span></label>
+            </div>
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label" for="dim1_catatan">Catatan Tambahan (wajib, min. 20 karakter) <span class="req">*</span></label>
+            <textarea id="dim1_catatan" name="dim1_catatan" class="form-textarea" rows="4" placeholder="Ceritakan kondisi nyata pasar bisnis Anda: lokasi, potensi pembeli, pengamatan Anda..." required minlength="20"></textarea>
+            <small class="form-hint char-count" data-target="dim1_catatan">0 / 500 karakter</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STEP 3: Kelayakan Modal ─────────────────────────── -->
+      <div class="wizard-step" id="step-3">
+        <div class="step-header">
+          <div class="step-badge">Bobot AHP: 22%</div>
+          <h2 class="step-title">💰 Dimensi 2: Kelayakan Modal</h2>
+          <p class="step-desc">Apakah modal yang Anda miliki cukup untuk memulai dan bertahan?</p>
+        </div>
+        <div class="fields-grid">
+          <div class="form-group full-width">
+            <label class="form-label">Kecukupan modal awal <span class="req">*</span></label>
+            <div class="radio-group">
+              <label class="radio-card"><input type="radio" name="dim2_p1" value="5" /><span class="radio-val">5</span><span class="radio-label">Sangat Cukup</span></label>
+              <label class="radio-card"><input type="radio" name="dim2_p1" value="4" /><span class="radio-val">4</span><span class="radio-label">Cukup</span></label>
+              <label class="radio-card"><input type="radio" name="dim2_p1" value="3" /><span class="radio-val">3</span><span class="radio-label">Pas-pasan</span></label>
+              <label class="radio-card"><input type="radio" name="dim2_p1" value="2" /><span class="radio-val">2</span><span class="radio-label">Kurang</span></label>
+              <label class="radio-card"><input type="radio" name="dim2_p1" value="1" /><span class="radio-val">1</span><span class="radio-label">Sangat Kurang</span></label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="dim2_p2">Sumber modal utama <span class="req">*</span></label>
+            <select id="dim2_p2" name="dim2_p2" class="form-select" required>
+              <option value="">-- Pilih Sumber Modal --</option>
+              <option value="4">Tabungan pribadi</option>
+              <option value="3">Pinjaman keluarga</option>
+              <option value="2">KUR / Bank</option>
+              <option value="5">Investor</option>
+              <option value="3">Campuran</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="dim2_p3">Kemampuan tanggung rugi <span class="req">*</span></label>
+            <select id="dim2_p3" name="dim2_p3" class="form-select" required>
+              <option value="">-- Pilih --</option>
+              <option value="5">&gt;1 tahun</option>
+              <option value="4">6–12 bulan</option>
+              <option value="3">3–6 bulan</option>
+              <option value="2">1–2 bulan</option>
+              <option value="1">&lt;1 bulan</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label" for="biaya_ops">Estimasi biaya operasional/bulan (Rp) <span class="req">*</span></label>
+            <input type="number" id="biaya_ops" name="biaya_ops" class="form-input" placeholder="cth: 3500000" min="0" required />
+            <small class="form-hint" id="biaya-display"></small>
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label" for="dim2_catatan">Catatan Tambahan (wajib) <span class="req">*</span></label>
+            <textarea id="dim2_catatan" name="dim2_catatan" class="form-textarea" rows="4" placeholder="Ceritakan kondisi modal Anda: sumber dana, rencana penggunaan, kekhawatiran modal..." required minlength="20"></textarea>
+            <small class="form-hint char-count" data-target="dim2_catatan">0 / 500 karakter</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STEP 4: Kesiapan Operasional ─────────────────── -->
+      <div class="wizard-step" id="step-4">
+        <div class="step-header">
+          <div class="step-badge">Bobot AHP: 18%</div>
+          <h2 class="step-title">⚙️ Dimensi 3: Kesiapan Operasional</h2>
+          <p class="step-desc">Seberapa siap Anda dari sisi supplier, SDM, dan lokasi usaha?</p>
+        </div>
+        <div class="fields-grid">
+          <div class="form-group full-width">
+            <label class="form-label">Kemudahan mendapatkan supplier <span class="req">*</span></label>
+            <div class="radio-group">
+              <label class="radio-card"><input type="radio" name="dim3_p1" value="5" /><span class="radio-val">5</span><span class="radio-label">Sangat Mudah</span></label>
+              <label class="radio-card"><input type="radio" name="dim3_p1" value="4" /><span class="radio-val">4</span><span class="radio-label">Mudah</span></label>
+              <label class="radio-card"><input type="radio" name="dim3_p1" value="3" /><span class="radio-val">3</span><span class="radio-label">Sedang</span></label>
+              <label class="radio-card"><input type="radio" name="dim3_p1" value="2" /><span class="radio-val">2</span><span class="radio-label">Sulit</span></label>
+              <label class="radio-card"><input type="radio" name="dim3_p1" value="1" /><span class="radio-val">1</span><span class="radio-label">Sangat Sulit</span></label>
+            </div>
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label">Ketersediaan SDM / tenaga kerja <span class="req">*</span></label>
+            <div class="radio-group">
+              <label class="radio-card"><input type="radio" name="dim3_p2" value="5" /><span class="radio-val">5</span><span class="radio-label">Sangat Mudah</span></label>
+              <label class="radio-card"><input type="radio" name="dim3_p2" value="4" /><span class="radio-val">4</span><span class="radio-label">Mudah</span></label>
+              <label class="radio-card"><input type="radio" name="dim3_p2" value="3" /><span class="radio-val">3</span><span class="radio-label">Sedang</span></label>
+              <label class="radio-card"><input type="radio" name="dim3_p2" value="2" /><span class="radio-val">2</span><span class="radio-label">Sulit</span></label>
+              <label class="radio-card"><input type="radio" name="dim3_p2" value="1" /><span class="radio-val">1</span><span class="radio-label">Sangat Sulit</span></label>
+            </div>
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label" for="dim3_p3">Kesiapan lokasi usaha <span class="req">*</span></label>
+            <select id="dim3_p3" name="dim3_p3" class="form-select" required>
+              <option value="">-- Pilih --</option>
+              <option value="5">Sudah punya lokasi</option>
+              <option value="4">Sudah ada survei lokasi</option>
+              <option value="3">Masih mencari lokasi</option>
+              <option value="2">Belum ada rencana lokasi</option>
+              <option value="1">Tidak tahu harus di mana</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label" for="dim3_catatan">Catatan Tambahan (wajib) <span class="req">*</span></label>
+            <textarea id="dim3_catatan" name="dim3_catatan" class="form-textarea" rows="4" placeholder="Ceritakan kesiapan operasional Anda: supplier, tenaga kerja, tempat usaha..." required minlength="20"></textarea>
+            <small class="form-hint char-count" data-target="dim3_catatan">0 / 500 karakter</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STEP 5: Analisis Kompetitor ─────────────────────── -->
+      <div class="wizard-step" id="step-5">
+        <div class="step-header">
+          <div class="step-badge">Bobot AHP: 16%</div>
+          <h2 class="step-title">🎯 Dimensi 4: Analisis Kompetitor</h2>
+          <p class="step-desc">Bagaimana posisi bisnis Anda dibandingkan dengan pesaing?</p>
+        </div>
+        <div class="fields-grid">
+          <div class="form-group full-width">
+            <label class="form-label">Jumlah pesaing di sekitar lokasi <span class="req">*</span></label>
+            <div class="radio-group">
+              <label class="radio-card"><input type="radio" name="dim4_p1" value="5" /><span class="radio-val">5</span><span class="radio-label">Sangat Sedikit</span></label>
+              <label class="radio-card"><input type="radio" name="dim4_p1" value="4" /><span class="radio-val">4</span><span class="radio-label">Sedikit</span></label>
+              <label class="radio-card"><input type="radio" name="dim4_p1" value="3" /><span class="radio-val">3</span><span class="radio-label">Sedang</span></label>
+              <label class="radio-card"><input type="radio" name="dim4_p1" value="2" /><span class="radio-val">2</span><span class="radio-label">Banyak</span></label>
+              <label class="radio-card"><input type="radio" name="dim4_p1" value="1" /><span class="radio-val">1</span><span class="radio-label">Sangat Padat</span></label>
+            </div>
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label">Keunikan produk vs kompetitor <span class="req">*</span></label>
+            <div class="radio-group">
+              <label class="radio-card"><input type="radio" name="dim4_p2" value="5" /><span class="radio-val">5</span><span class="radio-label">Sangat Unik</span></label>
+              <label class="radio-card"><input type="radio" name="dim4_p2" value="4" /><span class="radio-val">4</span><span class="radio-label">Unik</span></label>
+              <label class="radio-card"><input type="radio" name="dim4_p2" value="3" /><span class="radio-val">3</span><span class="radio-label">Cukup</span></label>
+              <label class="radio-card"><input type="radio" name="dim4_p2" value="2" /><span class="radio-val">2</span><span class="radio-label">Mirip</span></label>
+              <label class="radio-card"><input type="radio" name="dim4_p2" value="1" /><span class="radio-val">1</span><span class="radio-label">Tidak Berbeda</span></label>
+            </div>
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label" for="dim4_p3">Posisi harga vs kompetitor <span class="req">*</span></label>
+            <select id="dim4_p3" name="dim4_p3" class="form-select" required>
+              <option value="">-- Pilih --</option>
+              <option value="5">Lebih murah dari pesaing</option>
+              <option value="3">Harga sama dengan pesaing</option>
+              <option value="1">Lebih mahal dari pesaing</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label" for="dim4_catatan">Catatan Tambahan (wajib) <span class="req">*</span></label>
+            <textarea id="dim4_catatan" name="dim4_catatan" class="form-textarea" rows="4" placeholder="Ceritakan kondisi persaingan: siapa pesaing utama Anda, apa keunggulan Anda..." required minlength="20"></textarea>
+            <small class="form-hint char-count" data-target="dim4_catatan">0 / 500 karakter</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STEP 6: Kelayakan Regulasi ─────────────────────── -->
+      <div class="wizard-step" id="step-6">
+        <div class="step-header">
+          <div class="step-badge">Bobot AHP: 10%</div>
+          <h2 class="step-title">📋 Dimensi 5: Kelayakan Regulasi</h2>
+          <p class="step-desc">Seberapa siap Anda dari sisi legalitas dan perizinan usaha?</p>
+        </div>
+        <div class="fields-grid">
+          <div class="form-group full-width">
+            <label class="form-label">Kesiapan dokumen (KTP / NPWP) <span class="req">*</span></label>
+            <div class="radio-group">
+              <label class="radio-card"><input type="radio" name="dim5_p1" value="5" /><span class="radio-val">5</span><span class="radio-label">Sangat Siap</span></label>
+              <label class="radio-card"><input type="radio" name="dim5_p1" value="4" /><span class="radio-val">4</span><span class="radio-label">Siap</span></label>
+              <label class="radio-card"><input type="radio" name="dim5_p1" value="3" /><span class="radio-val">3</span><span class="radio-label">Sedang Proses</span></label>
+              <label class="radio-card"><input type="radio" name="dim5_p1" value="2" /><span class="radio-val">2</span><span class="radio-label">Belum Siap</span></label>
+              <label class="radio-card"><input type="radio" name="dim5_p1" value="1" /><span class="radio-val">1</span><span class="radio-label">Tidak Ada</span></label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="dim5_p2">Pemahaman izin usaha <span class="req">*</span></label>
+            <select id="dim5_p2" name="dim5_p2" class="form-select" required>
+              <option value="">-- Pilih --</option>
+              <option value="5">Sangat Paham</option>
+              <option value="4">Paham</option>
+              <option value="3">Sedikit Paham</option>
+              <option value="2">Tidak Paham</option>
+              <option value="1">Tidak Tahu</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label">Kerumitan regulasi sektor usaha Anda <span class="req">*</span></label>
+            <div class="radio-group">
+              <label class="radio-card"><input type="radio" name="dim5_p3" value="5" /><span class="radio-val">5</span><span class="radio-label">Sangat Mudah</span></label>
+              <label class="radio-card"><input type="radio" name="dim5_p3" value="4" /><span class="radio-val">4</span><span class="radio-label">Mudah</span></label>
+              <label class="radio-card"><input type="radio" name="dim5_p3" value="3" /><span class="radio-val">3</span><span class="radio-label">Sedang</span></label>
+              <label class="radio-card"><input type="radio" name="dim5_p3" value="2" /><span class="radio-val">2</span><span class="radio-label">Sulit</span></label>
+              <label class="radio-card"><input type="radio" name="dim5_p3" value="1" /><span class="radio-val">1</span><span class="radio-label">Sangat Rumit</span></label>
+            </div>
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label" for="dim5_catatan">Catatan Tambahan (wajib) <span class="req">*</span></label>
+            <textarea id="dim5_catatan" name="dim5_catatan" class="form-textarea" rows="4" placeholder="Ceritakan kondisi regulasi bisnis Anda: dokumen yang sudah ada, izin yang dibutuhkan..." required minlength="20"></textarea>
+            <small class="form-hint char-count" data-target="dim5_catatan">0 / 500 karakter</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STEP 7: Tren & Peluang ─────────────────────────── -->
+      <div class="wizard-step" id="step-7">
+        <div class="step-header">
+          <div class="step-badge">Bobot AHP: 6%</div>
+          <h2 class="step-title">🚀 Dimensi 6: Tren & Peluang Pasar</h2>
+          <p class="step-desc">Bagaimana tren dan prospek pasar jangka panjang untuk bisnis Anda?</p>
+        </div>
+        <div class="fields-grid">
+          <div class="form-group full-width">
+            <label class="form-label">Tren minat pasar terhadap produk Anda <span class="req">*</span></label>
+            <div class="radio-group">
+              <label class="radio-card"><input type="radio" name="dim6_p1" value="5" /><span class="radio-val">5</span><span class="radio-label">Sangat Tren</span></label>
+              <label class="radio-card"><input type="radio" name="dim6_p1" value="4" /><span class="radio-val">4</span><span class="radio-label">Stabil Naik</span></label>
+              <label class="radio-card"><input type="radio" name="dim6_p1" value="3" /><span class="radio-val">3</span><span class="radio-label">Biasa Saja</span></label>
+              <label class="radio-card"><input type="radio" name="dim6_p1" value="2" /><span class="radio-val">2</span><span class="radio-label">Menurun</span></label>
+              <label class="radio-card"><input type="radio" name="dim6_p1" value="1" /><span class="radio-val">1</span><span class="radio-label">Jenuh / Mati</span></label>
+            </div>
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label">Potensi berkembang ke depan <span class="req">*</span></label>
+            <div class="radio-group">
+              <label class="radio-card"><input type="radio" name="dim6_p2" value="5" /><span class="radio-val">5</span><span class="radio-label">Sangat Tinggi</span></label>
+              <label class="radio-card"><input type="radio" name="dim6_p2" value="4" /><span class="radio-val">4</span><span class="radio-label">Tinggi</span></label>
+              <label class="radio-card"><input type="radio" name="dim6_p2" value="3" /><span class="radio-val">3</span><span class="radio-label">Sedang</span></label>
+              <label class="radio-card"><input type="radio" name="dim6_p2" value="2" /><span class="radio-val">2</span><span class="radio-label">Rendah</span></label>
+              <label class="radio-card"><input type="radio" name="dim6_p2" value="1" /><span class="radio-val">1</span><span class="radio-label">Sangat Rendah</span></label>
+            </div>
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label" for="dim6_p3">Faktor musiman/seasonality <span class="req">*</span></label>
+            <select id="dim6_p3" name="dim6_p3" class="form-select" required>
+              <option value="">-- Pilih --</option>
+              <option value="5">Tidak musiman (sepanjang tahun)</option>
+              <option value="3">Sedikit musiman</option>
+              <option value="1">Sangat musiman (hanya musim tertentu)</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label" for="dim6_catatan">Catatan Tambahan (wajib) <span class="req">*</span></label>
+            <textarea id="dim6_catatan" name="dim6_catatan" class="form-textarea" rows="4" placeholder="Ceritakan tren dan peluang yang Anda lihat: tren media sosial, permintaan konsumen, peluang masa depan..." required minlength="20"></textarea>
+            <small class="form-hint char-count" data-target="dim6_catatan">0 / 500 karakter</small>
+          </div>
+        </div>
+
+        <!-- Review & Submit -->
+        <div class="submit-section">
+          <div class="submit-info">
+            <div class="submit-icon">🔍</div>
+            <div>
+              <h3>Siap Dianalisis!</h3>
+              <p>Sistem akan menjalankan AHP, TOPSIS, dan analisis AI. Proses memakan waktu sekitar 10–20 detik.</p>
+            </div>
+          </div>
+          <button type="button" id="submit-btn" class="btn btn-primary btn-lg btn-full">
+            <span id="submit-text">🚀 Jalankan Analisis Sekarang</span>
+            <span id="submit-loading" class="hidden">
+              <span class="spinner"></span> Menganalisis bisnis Anda...
+            </span>
+          </button>
+        </div>
+      </div>
+
+    </form>
+
+    <!-- Nav Buttons -->
+    <div class="wizard-nav">
+      <button type="button" id="btn-prev" class="btn btn-ghost" onclick="goStep(-1)" style="display:none">← Sebelumnya</button>
+      <button type="button" id="btn-next" class="btn btn-primary" onclick="goStep(1)">Selanjutnya →</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/wizard.js') }}"></script>
+{% endblock %}

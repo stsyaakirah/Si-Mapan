@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Daftar Akun{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <a href="{{ url_for('main.index') }}" class="auth-logo">
+        <span class="logo-icon">◈</span> SI<span class="logo-accent">MAPAN</span>
+      </a>
+      <h1 class="auth-title">Buat Akun Baru</h1>
+      <p class="auth-subtitle">Daftar gratis dan mulai analisis bisnis Anda hari ini</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.register') }}" class="auth-form" id="register-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="username">Username</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            class="form-input"
+            placeholder="username_anda"
+            required
+            minlength="3"
+            autocomplete="username"
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="email">Email</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          class="form-input"
+          placeholder="nama@email.com"
+          required
+          autocomplete="email"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <div class="input-wrapper">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            class="form-input"
+            placeholder="Minimal 6 karakter"
+            required
+            minlength="6"
+          />
+          <button type="button" class="input-toggle-eye" onclick="togglePassword('password', this)" aria-label="Tampilkan password">👁</button>
+        </div>
+        <div class="password-strength" id="pwd-strength"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="confirm_password">Konfirmasi Password</label>
+        <div class="input-wrapper">
+          <input
+            type="password"
+            id="confirm_password"
+            name="confirm_password"
+            class="form-input"
+            placeholder="Ulangi password"
+            required
+          />
+          <button type="button" class="input-toggle-eye" onclick="togglePassword('confirm_password', this)" aria-label="Tampilkan password">👁</button>
+        </div>
+        <small class="form-hint" id="match-hint"></small>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full" id="register-submit-btn">
+        Buat Akun Gratis
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      <p>Sudah punya akun? <a href="{{ url_for('auth.login') }}" class="auth-link">Masuk di sini</a></p>
+    </div>
+  </div>
+
+  <div class="auth-side">
+    <div class="auth-side-content">
+      <h2>Mulai Perjalanan<br /><span class="logo-accent">Bisnis Anda</span></h2>
+      <ul class="auth-features">
+        <li>✔ Gratis selamanya</li>
+        <li>✔ Simpan & bandingkan hasil analisis</li>
+        <li>✔ Akses riwayat analisis kapan saja</li>
+        <li>✔ 7 dimensi evaluasi bisnis mendalam</li>
+        <li>✔ Laporan lengkap siap disimpan</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function togglePassword(id, btn) {
+  const input = document.getElementById(id);
+  input.type = input.type === 'password' ? 'text' : 'password';
+  btn.textContent = input.type === 'password' ? '👁' : '🙈';
+}
+
+// Password strength indicator
+document.getElementById('password').addEventListener('input', function () {
+  const val = this.value;
+  const el = document.getElementById('pwd-strength');
+  let strength = 0;
+  if (val.length >= 6) strength++;
+  if (val.length >= 10) strength++;
+  if (/[A-Z]/.test(val)) strength++;
+  if (/[0-9]/.test(val)) strength++;
+  if (/[^A-Za-z0-9]/.test(val)) strength++;
+  const labels = ['', 'Lemah', 'Cukup', 'Sedang', 'Kuat', 'Sangat Kuat'];
+  const colors = ['', '#ef4444', '#f97316', '#eab308', '#22c55e', '#10b981'];
+  el.textContent = val ? `Kekuatan: ${labels[strength]}` : '';
+  el.style.color = colors[strength];
+});
+
+// Password match check
+document.getElementById('confirm_password').addEventListener('input', function () {
+  const pwd = document.getElementById('password').value;
+  const hint = document.getElementById('match-hint');
+  if (this.value && this.value !== pwd) {
+    hint.textContent = '⚠ Password tidak cocok';
+    hint.style.color = '#ef4444';
+  } else if (this.value) {
+    hint.textContent = '✓ Password cocok';
+    hint.style.color = '#10b981';
+  } else {
+    hint.textContent = '';
+  }
+});
+</script>
+{% endblock %}

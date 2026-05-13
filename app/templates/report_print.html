@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laporan Analisis — {{ session.nama_bisnis }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #fff;
+      color: #1e293b;
+      font-size: 11pt;
+      line-height: 1.6;
+    }
+
+    /* ── Print Buttons (hidden on print) ── */
+    .print-toolbar {
+      background: #0f172a;
+      color: #f1f5f9;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .print-toolbar h2 { font-size: 14px; font-weight: 600; }
+    .print-actions { display: flex; gap: 10px; }
+    .btn-print {
+      background: #10b981;
+      color: white;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-close {
+      background: transparent;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      padding: 8px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      text-decoration: none;
+    }
+    @media print {
+      .print-toolbar { display: none !important; }
+      body { background: white; }
+      .page-break { page-break-after: always; }
+    }
+
+    /* ── Layout ── */
+    .report {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    /* ── Cover / Header ── */
+    .cover {
+      border-bottom: 3px solid #10b981;
+      padding-bottom: 24px;
+      margin-bottom: 32px;
+    }
+    .cover-badge {
+      display: inline-block;
+      background: #ecfdf5;
+      color: #059669;
+      font-weight: 700;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+    }
+    .cover-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+    .cover-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .meta-pill {
+      background: #f1f5f9;
+      color: #475569;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 500;
+    }
+    .cover-logo {
+      float: right;
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .cover-logo span { color: #10b981; }
+    .strategy-banner {
+      background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+      border: 1.5px solid #6ee7b7;
+      border-radius: 10px;
+      padding: 14px 20px;
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .strategy-banner .icon { font-size: 22px; }
+    .strategy-banner h3 { font-size: 13px; color: #065f46; font-weight: 700; }
+    .strategy-banner p { font-size: 11px; color: #047857; }
+
+    /* ── Section Heading ── */
+    .section-heading {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      padding: 8px 0 6px;
+      border-bottom: 2px solid #e2e8f0;
+      margin: 28px 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── Tables ── */
+    table { width: 100%; border-collapse: collapse; font-size: 10.5pt; }
+    th { background: #f8fafc; color: #475569; font-weight: 600; font-size: 9.5pt;
+         text-align: left; padding: 8px 10px; border: 1px solid #e2e8f0; }
+    td { padding: 8px 10px; border: 1px solid #e2e8f0; vertical-align: top; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    .highlight-row td { background: #ecfdf5 !important; font-weight: 600; }
+    .score-bar-wrap { display: flex; align-items: center; gap: 8px; }
+    .score-bar {
+      flex: 1;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .score-bar-fill { height: 100%; background: #10b981; border-radius: 4px; }
+    .rank-1-badge {
+      background: #fef08a;
+      color: #713f12;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 9px;
+    }
+
+    /* ── Financial Grid ── */
+    .finans-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .finans-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .finans-card.highlight { border-color: #6ee7b7; background: #ecfdf5; }
+    .finans-card .label { font-size: 9.5px; color: #64748b; font-weight: 600;
+                          text-transform: uppercase; letter-spacing: 0.8px; }
+    .finans-card .value { font-size: 18px; font-weight: 800; color: #0f172a; margin-top: 4px; }
+    .finans-card .value.positive { color: #059669; }
+    .finans-card .value.negative { color: #dc2626; }
+
+    /* ── BMC Grid ── */
+    .bmc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .bmc-block {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 9.5pt;
+    }
+    .bmc-block-title {
+      font-weight: 700;
+      font-size: 9px;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .bmc-block.highlight { background: #ecfdf5; border-color: #6ee7b7; }
+
+    /* ── NLP Grid ── */
+    .nlp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .nlp-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 9.5pt;
+    }
+    .nlp-card .dim-name { font-weight: 700; font-size: 9px; color: #475569; margin-bottom: 4px; }
+    .badge-positif { background: #d1fae5; color: #065f46; padding: 2px 8px; border-radius: 10px; font-size: 8.5px; font-weight: 600; }
+    .badge-negatif { background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 10px; font-size: 8.5px; font-weight: 600; }
+    .badge-netral  { background: #f1f5f9; color: #475569; padding: 2px 8px; border-radius: 10px; font-size: 8.5px; font-weight: 600; }
+    .adj-factor { font-size: 9px; color: #64748b; margin-top: 4px; }
+    .kw-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .kw-pill { background: #f1f5f9; color: #475569; font-size: 8px; padding: 1px 6px; border-radius: 8px; }
+
+    /* ── Rekomendasi ── */
+    .rekom-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #10b981;
+      border-radius: 8px;
+      padding: 16px 20px;
+      font-size: 10.5pt;
+      white-space: pre-wrap;
+      line-height: 1.7;
+    }
+
+    /* ── Footer ── */
+    .report-footer {
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 9pt;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Print Toolbar (web only) -->
+<div class="print-toolbar">
+  <h2>📄 Laporan SI-MAPAN — {{ session.nama_bisnis }}</h2>
+  <div class="print-actions">
+    <button class="btn-print" onclick="window.print()">🖨 Cetak / Save PDF</button>
+    <a href="{{ url_for('main.result', session_id=session.id) }}" class="btn-close">← Kembali ke Dashboard</a>
+  </div>
+</div>
+
+<div class="report">
+
+  <!-- ── Cover ─────────────────────────────────────── -->
+  <div class="cover">
+    <div class="cover-logo">SI<span>MAPAN</span></div>
+    <div class="cover-badge">Laporan Analisis Kelayakan Bisnis</div>
+    <h1 class="cover-title">{{ session.nama_bisnis }}</h1>
+    <div class="cover-meta">
+      <span class="meta-pill">{{ session.jenis_usaha }}</span>
+      <span class="meta-pill">📍 {{ session.lokasi_usaha }}</span>
+      <span class="meta-pill">👥 {{ session.target_konsumen }}</span>
+      <span class="meta-pill">💰 Modal: Rp {{ "{:,.0f}".format(session.modal_awal or 0).replace(',', '.') }}</span>
+      <span class="meta-pill">🕐 {{ session.created_at.strftime('%d %B %Y') }}</span>
+    </div>
+    {% if top_strategi %}
+    <div class="strategy-banner">
+      <span class="icon">🏆</span>
+      <div>
+        <h3>Strategi Terpilih: {{ top_strategi.get('nama', '—') }}</h3>
+        <p>Kode: {{ top_strategi.get('kode', '—') }} · Skor Kesesuaian Ci = {{ "%.4f"|format(top_strategi.get('ci', 0)) }} · {{ top_strategi.get('label', '') }}</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ── 1. Skor AHP ───────────────────────────────── -->
+  <div class="section-heading">🕸️ 1. Skor Kelayakan per Dimensi (AHP)</div>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th><th>Dimensi</th><th>Bobot AHP</th><th>Skor Input</th><th>Skor Final (×Adj.)</th><th>Bar</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for key, label in [('pasar','Potensi Pasar'),('modal','Kelayakan Modal'),('operasional','Kesiapan Operasional'),('kompetitor','Analisis Kompetitor'),('regulasi','Kelayakan Regulasi'),('tren','Tren & Peluang')] %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td><strong>{{ label }}</strong></td>
+        <td>{{ bobot_map.get(key, '—') }}</td>
+        <td>{{ "%.2f"|format(ahp.get('skor_per_dimensi', {}).get(key, 0)) }}</td>
+        <td><strong>{{ "%.2f"|format(skor_final.get(key, 0)) }}</strong></td>
+        <td>
+          <div class="score-bar-wrap">
+            <div class="score-bar">
+              <div class="score-bar-fill" style="width: {{ ((skor_final.get(key, 0) / 5) * 100)|round|int }}%"></div>
+            </div>
+            <span style="font-size:9px;color:#64748b;">{{ ((skor_final.get(key, 0) / 5) * 100)|round|int }}%</span>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr class="highlight-row">
+        <td colspan="4" style="text-align:right;font-weight:700;">Skor Agregat AHP:</td>
+        <td colspan="2"><strong>{{ "%.3f"|format(ahp.get('skor_agregat', 0)) }} / 5.000</strong></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <!-- ── 2. Ranking TOPSIS ────────────────────────── -->
+  <div class="section-heading page-break">📈 2. Ranking Strategi Bisnis (TOPSIS)</div>
+  <table>
+    <thead>
+      <tr><th>Rank</th><th>Kode</th><th>Strategi</th><th>Skor Ci</th><th>D+</th><th>D−</th><th>Interpretasi</th></tr>
+    </thead>
+    <tbody>
+      {% for item in topsis %}
+      <tr {% if loop.index == 1 %}class="highlight-row"{% endif %}>
+        <td>
+          {{ item.rank }}
+          {% if loop.index == 1 %}<span class="rank-1-badge">TERPILIH</span>{% endif %}
+        </td>
+        <td><strong>{{ item.kode }}</strong></td>
+        <td>{{ item.nama }}</td>
+        <td><strong>{{ "%.4f"|format(item.ci) }}</strong></td>
+        <td>{{ "%.4f"|format(item.d_plus) }}</td>
+        <td>{{ "%.4f"|format(item.d_minus) }}</td>
+        <td>{{ item.label }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- ── 3. Proyeksi Keuangan ──────────────────────── -->
+  <div class="section-heading">💹 3. Proyeksi Keuangan</div>
+  <div class="finans-grid">
+    <div class="finans-card">
+      <div class="label">Modal Awal</div>
+      <div class="value">Rp {{ "{:,.0f}".format(session.modal_awal or 0).replace(',', '.') }}</div>
+    </div>
+    <div class="finans-card">
+      <div class="label">Biaya Operasional/Bulan</div>
+      <div class="value">Rp {{ "{:,.0f}".format(pf.get('biaya_ops_per_bulan') or 0).replace(',', '.') }}</div>
+    </div>
+    <div class="finans-card highlight">
+      <div class="label">Break-Even Point (BEP)</div>
+      <div class="value">{{ pf.get('bep_bulan', '—') }} bulan</div>
+    </div>
+    <div class="finans-card highlight">
+      <div class="label">ROI Proyeksi 12 Bulan</div>
+      <div class="value {% if pf.get('roi_persen', 0) > 0 %}positive{% else %}negative{% endif %}">
+        {{ pf.get('roi_persen', '—') }}%
+      </div>
+    </div>
+  </div>
+  <p style="font-size:9pt;color:#94a3b8;">⚠ Proyeksi berdasarkan asumsi margin keuntungan 30%. Hasil aktual dapat berbeda.</p>
+
+  <!-- ── 4. Analisis Sentimen ──────────────────────── -->
+  <div class="section-heading">🔬 4. Analisis Sentimen Catatan Bisnis</div>
+  <div class="nlp-grid">
+    {% for nlp in nlp %}
+    <div class="nlp-card">
+      <div class="dim-name">{{ dim_labels[loop.index0] }}</div>
+      <div>
+        {% if nlp.sentimen == 'positif' %}
+          <span class="badge-positif">✓ Positif</span>
+        {% elif nlp.sentimen == 'negatif' %}
+          <span class="badge-negatif">⚠ Negatif</span>
+        {% else %}
+          <span class="badge-netral">– Netral</span>
+        {% endif %}
+        <div class="adj-factor">Adj. Factor: ×{{ nlp.adjustment_factor }}</div>
+      </div>
+      {% if nlp.keywords %}
+      <div class="kw-list">
+        {% for kw in nlp.keywords %}<span class="kw-pill">{{ kw }}</span>{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- ── 5. Rekomendasi Strategi ───────────────────── -->
+  <div class="section-heading page-break">🤖 5. Rekomendasi Strategi AI</div>
+  <div class="rekom-box">{{ data.rekomendasi_teks or 'Rekomendasi tidak tersedia.' }}</div>
+
+  <!-- ── 6. Business Model Canvas ─────────────────── -->
+  <div class="section-heading">🗺️ 6. Business Model Canvas</div>
+  {% set bmc_blocks = [
+    ('customer_segments', '👥 Customer Segments'),
+    ('value_propositions', '💎 Value Propositions'),
+    ('channels', '📡 Channels'),
+    ('customer_relationships', '🤝 Customer Relationships'),
+    ('revenue_streams', '💰 Revenue Streams'),
+    ('key_resources', '🔧 Key Resources'),
+    ('key_activities', '⚡ Key Activities'),
+    ('key_partnerships', '🤜 Key Partnerships'),
+    ('cost_structure', '📊 Cost Structure'),
+  ] %}
+  <div class="bmc-grid">
+    {% for key, label in bmc_blocks %}
+    <div class="bmc-block {% if key == 'value_propositions' %}highlight{% endif %}">
+      <div class="bmc-block-title">{{ label }}</div>
+      <div>{{ bmc.get(key, '—') }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- ── Footer ────────────────────────────────────── -->
+  <div class="report-footer">
+    <span>SI-MAPAN — Sistem Analisis Kelayakan Bisnis UMKM</span>
+    <span>Dicetak: {{ session.created_at.strftime('%d %B %Y') }} · Laporan ini bersifat indikatif</span>
+  </div>
+
+</div>
+
+<script>
+  // Auto-trigger print dialog if accessed via URL with ?print=1
+  if (new URLSearchParams(window.location.search).get('print') === '1') {
+    setTimeout(() => window.print(), 500);
+  }
+</script>
+</body>
+</html>

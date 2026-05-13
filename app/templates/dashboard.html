@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% block title %}Hasil Analisis — {{ session.nama_bisnis }}{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+
+  <!-- ── Dashboard Header ───────────────────────────── -->
+  <div class="dashboard-header">
+    <div class="container">
+      <div class="dashboard-hero">
+        <div class="dashboard-badge">Analisis Selesai ✓</div>
+        <h1 class="dashboard-title">{{ session.nama_bisnis }}</h1>
+        <div class="dashboard-meta">
+          <span class="meta-pill">{{ session.jenis_usaha }}</span>
+          <span class="meta-pill">📍 {{ session.lokasi_usaha }}</span>
+          <span class="meta-pill">👥 {{ session.target_konsumen }}</span>
+          <span class="meta-pill">🕐 {{ session.created_at.strftime('%d %b %Y') }}</span>
+        </div>
+        {% set topsis = data.topsis %}
+        {% if topsis %}
+          {% set top = topsis[0] %}
+          <div class="recommended-badge">
+            🏆 Strategi Terpilih: <strong>{{ top.nama }}</strong> (Ci = {{ top.ci }})
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="container dashboard-grid">
+
+    <!-- ── KIRI: Charts ─────────────────────────────── -->
+    <div class="dashboard-left">
+
+      <!-- Radar Chart AHP -->
+      <div class="card" id="radar-card">
+        <div class="card-header">
+          <h2 class="card-title">🕸️ Skor Kelayakan per Dimensi (AHP)</h2>
+          <p class="card-subtitle">Nilai 1–5 per dimensi setelah disesuaikan analisis AI</p>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="radarChart"></canvas>
+        </div>
+        <div class="ahp-scores-table">
+          {% set ahp = data.ahp %}
+          {% set dim_keys = [('pasar','Potensi Pasar','28%'), ('modal','Kelayakan Modal','22%'),
+                             ('operasional','Kesiapan Operasional','18%'), ('kompetitor','Analisis Kompetitor','16%'),
+                             ('regulasi','Kelayakan Regulasi','10%'), ('tren','Tren & Peluang','6%')] %}
+          <table class="score-table">
+            <thead><tr><th>Dimensi</th><th>Bobot</th><th>Skor AHP</th><th>Skor Final</th></tr></thead>
+            <tbody>
+              {% for key, nama, bobot in dim_keys %}
+              <tr>
+                <td>{{ nama }}</td>
+                <td><span class="badge-weight">{{ bobot }}</span></td>
+                <td>{{ "%.2f"|format(ahp.skor_per_dimensi.get(key, 0)) }}</td>
+                <td><strong>{{ "%.2f"|format(ahp.skor_final_dimensi.get(key, 0)) }}</strong></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          <p class="skor-agregat">Skor Agregat AHP: <strong>{{ "%.3f"|format(ahp.skor_agregat) }} / 5.000</strong></p>
+        </div>
+      </div>
+
+      <!-- Bar Chart TOPSIS -->
+      <div class="card" id="topsis-card">
+        <div class="card-header">
+          <h2 class="card-title">📈 Ranking Strategi (TOPSIS)</h2>
+          <p class="card-subtitle">Skor preferensi Ci — semakin tinggi semakin cocok</p>
+        </div>
+        <div class="chart-wrap chart-wrap-bar">
+          <canvas id="barChart"></canvas>
+        </div>
+        <div class="topsis-ranking-list">
+          {% for item in data.topsis %}
+          <div class="ranking-item {% if loop.index == 1 %}rank-1{% endif %}">
+            <div class="rank-badge">{{ loop.index }}</div>
+            <div class="rank-info">
+              <div class="rank-strategi">{{ item.kode }} — {{ item.nama }}</div>
+              <div class="rank-label">{{ item.label }}</div>
+            </div>
+            <div class="rank-ci">
+              <div class="ci-bar-wrap">
+                <div class="ci-bar-fill" style="width: {{ (item.ci * 100)|round|int }}%"></div>
+              </div>
+              <span class="ci-value">{{ "%.4f"|format(item.ci) }}</span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Proyeksi Keuangan -->
+      <div class="card" id="finansial-card">
+        <div class="card-header">
+          <h2 class="card-title">💹 Proyeksi Keuangan</h2>
+          <p class="card-subtitle">Estimasi BEP & ROI (asumsi margin 30%)</p>
+        </div>
+        {% set pf = data.proyeksi_keuangan %}
+        <div class="finans-grid">
+          <div class="finans-item">
+            <span class="finans-label">Modal Awal</span>
+            <span class="finans-value">Rp {{ "{:,.0f}".format(session.modal_awal or 0).replace(',', '.') if session.modal_awal else '—' }}</span>
+          </div>
+          <div class="finans-item">
+            <span class="finans-label">Biaya Ops/Bulan</span>
+            <span class="finans-value">Rp {{ "{:,.0f}".format(pf.get('biaya_ops_per_bulan') or 0).replace(',', '.') if pf.get('biaya_ops_per_bulan') else '—' }}</span>
+          </div>
+          <div class="finans-item highlight">
+            <span class="finans-label">BEP (Break-Even Point)</span>
+            <span class="finans-value finans-big">{{ pf.get('bep_bulan') }} bulan</span>
+          </div>
+          <div class="finans-item highlight">
+            <span class="finans-label">ROI Proyeksi 12 Bulan</span>
+            <span class="finans-value finans-big {% if pf.get('roi_persen') and pf.get('roi_persen') > 0 %}positive{% else %}negative{% endif %}">
+              {{ pf.get('roi_persen') or '—' }}%
+            </span>
+          </div>
+        </div>
+        <div class="chart-wrap chart-wrap-line">
+          <canvas id="bepChart"></canvas>
+        </div>
+        <p class="disclaimer">⚠ Proyeksi ini adalah estimasi berdasarkan asumsi margin 30%. Hasil aktual dapat berbeda.</p>
+      </div>
+    </div>
+
+    <!-- ── KANAN: AI Output ─────────────────────────── -->
+    <div class="dashboard-right">
+
+      <!-- NLP Summary -->
+      <div class="card nlp-card">
+        <div class="card-header">
+          <h2 class="card-title">🔬 Analisis Sentimen Catatan</h2>
+        </div>
+        <div class="nlp-grid">
+          {% set dim_labels = ['Potensi Pasar', 'Kelayakan Modal', 'Kesiapan Operasional', 'Analisis Kompetitor', 'Kelayakan Regulasi', 'Tren & Peluang'] %}
+          {% for nlp in data.nlp if data.nlp %}
+          <div class="nlp-item sentimen-{{ nlp.sentimen }}">
+            <div class="nlp-header">
+              <span class="nlp-dimensi">{{ dim_labels[loop.index0] }}</span>
+              <span class="nlp-sentimen-badge">{{ nlp.sentimen|capitalize }}</span>
+            </div>
+            <div class="nlp-adj">Adj. Factor: <strong>×{{ nlp.adjustment_factor }}</strong></div>
+            {% if nlp.keywords %}
+            <div class="nlp-keywords">
+              {% for kw in nlp.keywords %}<span class="kw-chip">{{ kw }}</span>{% endfor %}
+            </div>
+            {% endif %}
+          </div>
+          {% else %}
+          <p class="empty-state">Data NLP tidak tersedia.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Rekomendasi Strategi -->
+      <div class="card rekom-card">
+        <div class="card-header">
+          <h2 class="card-title">🤖 Rekomendasi Strategi AI</h2>
+          <p class="card-subtitle">Dianalisis berdasarkan profil dan hasil AHP+TOPSIS</p>
+        </div>
+        <div class="rekom-content markdown-content" id="rekom-text">
+          {{ data.rekomendasi_teks or 'Rekomendasi belum tersedia.' }}
+        </div>
+      </div>
+
+      <!-- Business Model Canvas -->
+      <div class="card bmc-card" id="bmc-card">
+        <div class="card-header">
+          <h2 class="card-title">🗺️ Business Model Canvas</h2>
+          <p class="card-subtitle">9 blok BMC otomatis — klik untuk edit</p>
+        </div>
+        {% set bmc = data.bmc %}
+        {% set bmc_blocks = [
+          ('customer_segments', '👥', 'Customer Segments', 'bmc-top'),
+          ('value_propositions', '💎', 'Value Propositions', 'bmc-center'),
+          ('channels', '📡', 'Channels', 'bmc-mid'),
+          ('customer_relationships', '🤝', 'Customer Relationships', 'bmc-mid'),
+          ('revenue_streams', '💰', 'Revenue Streams', 'bmc-bottom'),
+          ('key_resources', '🔧', 'Key Resources', 'bmc-mid'),
+          ('key_activities', '⚡', 'Key Activities', 'bmc-mid'),
+          ('key_partnerships', '🤜', 'Key Partnerships', 'bmc-top'),
+          ('cost_structure', '📊', 'Cost Structure', 'bmc-bottom'),
+        ] %}
+        <div class="bmc-grid">
+          {% for key, icon, label, pos in bmc_blocks %}
+          <div class="bmc-block {{ pos }}" id="bmc-{{ key }}">
+            <div class="bmc-block-header">{{ icon }} {{ label }}</div>
+            <div class="bmc-block-content" contenteditable="true" title="Klik untuk edit">
+              {{ bmc.get(key, '—') if bmc else '—' }}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="card actions-card">
+        <a href="{{ url_for('main.analyze') }}" class="btn btn-ghost btn-full" id="new-analysis-btn">+ Analisis Baru</a>
+        <a href="{{ url_for('main.history') }}" class="btn btn-ghost btn-full" id="history-btn">📋 Lihat Riwayat</a>
+        <a href="{{ url_for('api.export_pdf', session_id=session.id) }}" target="_blank" class="btn btn-primary btn-full" id="export-pdf-btn">📄 Export Laporan PDF</a>
+        <button onclick="deleteAnalysis({{ session.id }})" class="btn btn-danger btn-full" id="delete-btn">🗑 Hapus Analisis Ini</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Data untuk Chart.js -->
+<script id="chart-data" type="application/json">
+{{ data | tojson }}
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
